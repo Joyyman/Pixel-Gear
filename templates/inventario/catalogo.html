@@ -1,0 +1,620 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario Pixel-Gear</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'img/logo.jpg' %}" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --pg-purple: #6f2dbd;
+      --pg-purple-dark: #4c1d95;
+      --pg-pink: #d63384;
+      --pg-bg: #faf7ff;
+    }
+    body {
+      background-color: var(--pg-bg);
+      color: #1f2937;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .navbar-pg {
+      background: linear-gradient(90deg, var(--pg-purple-dark), var(--pg-purple), var(--pg-pink));
+    }
+    .brand-logo-nav {
+      height: 40px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 3px;
+    }
+    .brand-text-color {
+      background: linear-gradient(90deg, #fde047, #fbcfe8, #ffffff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.35));
+      letter-spacing: 0.6px;
+      font-weight: 800;
+    }
+    .btn-pg {
+      background: linear-gradient(135deg, var(--pg-purple), var(--pg-pink));
+      color: #fff;
+      border: none;
+      font-weight: 600;
+    }
+    .btn-pg:hover {
+      color: #fff;
+      opacity: 0.95;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid rgba(111, 45, 189, 0.12);
+      box-shadow: 0 6px 18px rgba(76, 29, 149, 0.05);
+      transition: transform 0.15s ease;
+      cursor: pointer;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+    .stat-card.active-stat {
+      outline: 2px solid var(--pg-purple);
+      background: #fdf4ff;
+    }
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .stock-sin-stock {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+    .stock-critico {
+      background-color: #f3e8ff;
+      color: #6b21a8;
+    }
+    .stock-bajo {
+      background-color: #fef9c3;
+      color: #a16207;
+    }
+    .stock-adecuado {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+    .prod-thumb {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      background: #f8f5ff;
+      border-radius: 10px;
+      border: 1px solid #e9d5ff;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .precio-clp {
+      font-weight: 700;
+      color: var(--pg-purple-dark);
+      white-space: nowrap;
+    }
+    .toast-container-pg {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1090;
+      max-width: calc(100vw - 2rem);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-pg shadow-sm sticky-top">
+    <div class="container-fluid px-3 px-md-4">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'catalogo' %}">
+        <img
+          src="{% static 'img/logo.jpg' %}"
+          alt="Logo Pixel-Gear"
+          class="brand-logo-nav"
+          onerror="this.classList.add('d-none'); document.getElementById('fallbackIconNav').classList.remove('d-none');"
+        />
+        <i id="fallbackIconNav" class="bi bi-controller fs-4 d-none"></i>
+        <span class="brand-text-color">PIXEL-GEAR</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPG" aria-controls="navbarPG" aria-expanded="false" aria-label="Menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarPG">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold" href="{% url 'catalogo' %}">
+              <i class="bi bi-grid-3x3-gap me-1"></i> Inventario
+            </a>
+          </li>
+          {% if es_operador %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'crear_producto' %}">
+                <i class="bi bi-plus-circle me-1"></i> Nuevo Producto
+              </a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'exportar_inventario_pdf' %}">
+              <i class="bi bi-file-earmark-pdf me-1"></i> Exportar PDF
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if request.user.is_authenticated %}
+            <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
+              <i class="bi bi-person-check-fill text-success me-1"></i> {{ request.user.username }}
+            </span>
+            <form method="post" action="{% url 'logout' %}" class="d-inline m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                <i class="bi bi-box-arrow-right me-1"></i> Salir
+              </button>
+            </form>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-light btn-sm fw-semibold rounded-pill px-3 text-dark">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesión
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  {% if messages %}
+    <div class="toast-container-pg d-flex flex-column gap-2">
+      {% for message in messages %}
+        {% with tag=message.tags %}
+          <div class="toast show align-items-center text-bg-{% if tag == 'error' %}danger{% elif tag == 'warning' %}warning{% elif tag == 'info' %}info{% else %}success{% endif %} border-0 shadow-lg rounded-3" role="alert">
+            <div class="d-flex">
+              <div class="toast-body d-flex align-items-start gap-2 small fw-medium">
+                <i class="bi {% if tag == 'error' %}bi-x-circle-fill{% elif tag == 'warning' %}bi-exclamation-triangle-fill{% elif tag == 'info' %}bi-info-circle-fill{% else %}bi-check-circle-fill{% endif %} fs-6 mt-0.5"></i>
+                <div>{{ message }}</div>
+              </div>
+              <button type="button" class="btn-close {% if tag != 'warning' %}btn-close-white{% endif %} me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+            </div>
+          </div>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="container-fluid px-3 px-md-4 py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">
+          <i class="bi bi-list-ul text-primary me-1"></i> Lista de Inventario Pixel-Gear
+        </h1>
+        <p class="text-muted small mb-0">
+          Mostrando <strong id="contadorResultados">{{ total_mostrados }}</strong> producto(s) · Precios en CLP.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'exportar_inventario_pdf' %}" class="btn btn-outline-danger rounded-3 px-3">
+          <i class="bi bi-file-earmark-pdf-fill me-1"></i> Exportar a PDF
+        </a>
+        {% if es_operador %}
+          <a href="{% url 'crear_producto' %}" class="btn btn-pg rounded-3 px-3">
+            <i class="bi bi-plus-lg me-1"></i> Añadir producto
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card p-3 d-flex justify-content-between align-items-center stat-filtro {% if estado_activo == 'sin_stock' %}active-stat{% endif %}" data-estado="sin_stock" title="Filtrar por Sin stock">
+          <div>
+            <div class="text-muted small">0 unidades</div>
+            <div class="fw-bold text-danger">Sin stock</div>
+          </div>
+          <span class="badge rounded-pill bg-danger fs-6">{{ resumen_stock.sin_stock }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card p-3 d-flex justify-content-between align-items-center stat-filtro {% if estado_activo == 'critico' %}active-stat{% endif %}" data-estado="critico" title="Filtrar por Stock crítico">
+          <div>
+            <div class="text-muted small">1 a 5 unidades</div>
+            <div class="fw-bold" style="color:#6b21a8;">Stock crítico</div>
+          </div>
+          <span class="badge rounded-pill fs-6" style="background:#7e22ce;">{{ resumen_stock.critico }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card p-3 d-flex justify-content-between align-items-center stat-filtro {% if estado_activo == 'bajo' %}active-stat{% endif %}" data-estado="bajo" title="Filtrar por Stock bajo">
+          <div>
+            <div class="text-muted small">6 a 12 unidades</div>
+            <div class="fw-bold text-warning-emphasis">Stock bajo</div>
+          </div>
+          <span class="badge rounded-pill bg-warning text-dark fs-6">{{ resumen_stock.bajo }}</span>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card p-3 d-flex justify-content-between align-items-center stat-filtro {% if estado_activo == 'adecuado' %}active-stat{% endif %}" data-estado="adecuado" title="Filtrar por Stock adecuado">
+          <div>
+            <div class="text-muted small">13 o más unidades</div>
+            <div class="fw-bold text-success">Stock adecuado</div>
+          </div>
+          <span class="badge rounded-pill bg-success fs-6">{{ resumen_stock.adecuado }}</span>
+        </div>
+      </div>
+    </div>
+
+    <form method="get" id="formFiltros" class="bg-white p-3 rounded-4 border shadow-sm mb-4">
+      <div class="row g-2 g-md-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <label for="filtroNombre" class="form-label small fw-semibold text-muted mb-1">Nombre / SKU / Plataforma</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+            <input
+              type="text"
+              name="q"
+              id="filtroNombre"
+              value="{{ busqueda }}"
+              class="form-control"
+              placeholder="Ej. Zelda, PS5, PG-..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-2">
+          <label for="filtroPlataforma" class="form-label small fw-semibold text-muted mb-1">Plataforma</label>
+          <select name="plataforma" id="filtroPlataforma" class="form-select">
+            <option value="">Todas las plataformas</option>
+            {% for plat in plataformas %}
+              <option value="{{ plat.id }}" {% if plataforma_activa == plat.id %}selected{% endif %}>{{ plat.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-2">
+          <label for="filtroCategoria" class="form-label small fw-semibold text-muted mb-1">Tipo</label>
+          <select name="categoria" id="filtroCategoria" class="form-select">
+            <option value="">Todos los tipos</option>
+            {% for val, label in categorias %}
+              <option value="{{ val }}" {% if categoria_activa == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-2">
+          <label for="filtroStock" class="form-label small fw-semibold text-muted mb-1">Estado stock</label>
+          <select name="estado_stock" id="filtroStock" class="form-select">
+            <option value="">Todo el stock</option>
+            <option value="sin_stock" {% if estado_activo == "sin_stock" %}selected{% endif %}>Sin stock (0)</option>
+            <option value="critico" {% if estado_activo == "critico" %}selected{% endif %}>Stock crítico (1-5)</option>
+            <option value="bajo" {% if estado_activo == "bajo" %}selected{% endif %}>Stock bajo (6-12)</option>
+            <option value="adecuado" {% if estado_activo == "adecuado" %}selected{% endif %}>Stock adecuado (13+)</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-dark w-100">
+            <i class="bi bi-funnel-fill me-1"></i> Filtrar
+          </button>
+          <button type="button" id="btnLimpiarFiltros" class="btn btn-outline-secondary {% if not hay_filtros %}d-none{% endif %}" title="Limpiar filtros">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="d-none d-md-block bg-white rounded-4 border shadow-sm overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead style="background:#f3e8ff; color:#4c1d95;">
+            <tr>
+              <th class="py-3 ps-3">Producto</th>
+              <th class="py-3">SKU</th>
+              <th class="py-3">Tipo / Formato</th>
+              <th class="py-3">Plataforma</th>
+              <th class="py-3">Estado de stock</th>
+              <th class="py-3">Precio CLP</th>
+              {% if es_operador or es_admin %}
+                <th class="py-3 text-end pe-3">Acciones</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaProductos">
+            {% for item in productos_sp %}
+              <tr
+                class="item-producto"
+                data-buscar="{{ item.titulo_norm }} {{ item.sku|lower }} {{ item.plataforma_norm }} {{ item.categoria|lower }} {{ item.condicion|lower }} {{ item.edicion_especial|lower }}"
+                data-plataforma="{{ item.plataforma_id }}"
+                data-categoria="{{ item.categoria_raw }}"
+                data-stock="{{ item.stock_meta.codigo }}"
+              >
+                <td class="ps-3">
+                  <div class="d-flex align-items-center gap-3">
+                    {% if item.imagen_url %}
+                      <img src="{{ item.imagen_url }}" alt="{{ item.titulo }}" class="prod-thumb" />
+                    {% else %}
+                      <div class="prod-thumb d-flex align-items-center justify-content-center text-muted">
+                        <i class="bi bi-image"></i>
+                      </div>
+                    {% endif %}
+                    <div>
+                      <div class="fw-bold">{{ item.titulo }}</div>
+                      <div class="small text-muted">
+                        {{ item.condicion }}{% if item.edicion_especial %} · {{ item.edicion_especial }}{% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="small fw-semibold text-secondary">{{ item.sku }}</td>
+                <td>
+                  <div class="fw-medium">{{ item.categoria }}</div>
+                  {% if item.categoria_raw == "VIDEOJUEGO" %}
+                    <div class="small text-muted">{{ item.formato }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge bg-dark rounded-pill px-3 py-2">{{ item.plataforma }}</span>
+                </td>
+                <td>
+                  <span class="stock-badge {{ item.stock_meta.badge_class }}">
+                    <i class="bi {{ item.stock_meta.icon }}"></i>
+                    {{ item.stock_meta.label }} ({{ item.stock_actual }})
+                  </span>
+                </td>
+                <td class="precio-clp">{{ item.precio_formato_clp }}</td>
+                {% if es_operador or es_admin %}
+                  <td class="text-end pe-3">
+                    <div class="d-inline-flex gap-2">
+                      {% if es_operador %}
+                        <a href="{% url 'editar_producto' item.id %}" class="btn btn-outline-primary btn-sm">
+                          <i class="bi bi-pencil-square me-1"></i> Editar
+                        </a>
+                      {% endif %}
+                      {% if es_admin %}
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger btn-sm btn-abrir-eliminar"
+                          data-bs-toggle="modal"
+                          data-bs-target="#modalEliminarProducto"
+                          data-titulo="{{ item.titulo }}"
+                          data-sku="{{ item.sku }}"
+                          data-url="{% url 'eliminar_producto' item.id %}"
+                        >
+                          <i class="bi bi-trash me-1"></i> Eliminar
+                        </button>
+                      {% endif %}
+                    </div>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div id="sinResultadosTabla" class="text-center py-5 text-muted {% if productos_sp %}d-none{% endif %}">
+        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+        No hay productos que coincidan con el filtro seleccionado.
+      </div>
+    </div>
+
+    <div id="contenedorTarjetasMovil" class="d-md-none d-flex flex-column gap-3">
+      {% for item in productos_sp %}
+        <div
+          class="bg-white rounded-4 border p-3 shadow-sm item-producto"
+          data-buscar="{{ item.titulo_norm }} {{ item.sku|lower }} {{ item.plataforma_norm }} {{ item.categoria|lower }} {{ item.condicion|lower }} {{ item.edicion_especial|lower }}"
+          data-plataforma="{{ item.plataforma_id }}"
+          data-categoria="{{ item.categoria_raw }}"
+          data-stock="{{ item.stock_meta.codigo }}"
+        >
+          <div class="d-flex gap-3 mb-2">
+            {% if item.imagen_url %}
+              <img src="{{ item.imagen_url }}" alt="{{ item.titulo }}" class="prod-thumb" />
+            {% else %}
+              <div class="prod-thumb d-flex align-items-center justify-content-center text-muted">
+                <i class="bi bi-image"></i>
+              </div>
+            {% endif %}
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-bold text-break">{{ item.titulo }}</div>
+              <div class="small text-muted">{{ item.sku }} · {{ item.plataforma }} · {{ item.categoria }}</div>
+              <div class="precio-clp mt-1">{{ item.precio_formato_clp }}</div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+            <span class="stock-badge {{ item.stock_meta.badge_class }}">
+              <i class="bi {{ item.stock_meta.icon }}"></i>
+              {{ item.stock_meta.label }} ({{ item.stock_actual }})
+            </span>
+
+            {% if es_operador or es_admin %}
+              <div class="d-flex gap-2">
+                {% if es_operador %}
+                  <a href="{% url 'editar_producto' item.id %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil-square me-1"></i> Editar
+                  </a>
+                {% endif %}
+                {% if es_admin %}
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm btn-abrir-eliminar"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalEliminarProducto"
+                    data-titulo="{{ item.titulo }}"
+                    data-sku="{{ item.sku }}"
+                    data-url="{% url 'eliminar_producto' item.id %}"
+                  >
+                    <i class="bi bi-trash me-1"></i> Eliminar
+                  </button>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+      <div id="sinResultadosMovil" class="bg-white rounded-4 border p-4 text-center text-muted {% if productos_sp %}d-none{% endif %}">
+        No hay productos que coincidan con el filtro seleccionado.
+      </div>
+    </div>
+  </main>
+
+  <div class="modal fade" id="modalEliminarProducto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 overflow-hidden shadow">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirmar eliminación de producto
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="mb-2">¿Estás seguro de que deseas eliminar permanentemente este producto de <strong>Pixel-Gear</strong>?</p>
+          <div class="p-3 rounded-3 bg-light border mb-3">
+            <div class="fw-bold" id="modalProdTitulo">—</div>
+            <div class="small text-danger fw-semibold mt-1">SKU: <span id="modalProdSku">—</span></div>
+          </div>
+          <p class="small text-danger mb-0">
+            <i class="bi bi-info-circle me-1"></i> Esta acción quitará el artículo del inventario y no se puede deshacer.
+          </p>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-circle me-1"></i> No, conservar producto
+          </button>
+          <form method="post" id="formEliminarProducto" action="">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger fw-semibold">
+              <i class="bi bi-trash me-1"></i> Sí, eliminar producto
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const formFiltros = document.getElementById("formFiltros");
+    const filtroNombre = document.getElementById("filtroNombre");
+    const filtroPlataforma = document.getElementById("filtroPlataforma");
+    const filtroCategoria = document.getElementById("filtroCategoria");
+    const filtroStock = document.getElementById("filtroStock");
+    const btnLimpiar = document.getElementById("btnLimpiarFiltros");
+    const contadorEl = document.getElementById("contadorResultados");
+    const itemsProducto = Array.from(document.querySelectorAll(".item-producto"));
+    const sinResultadosTabla = document.getElementById("sinResultadosTabla");
+    const sinResultadosMovil = document.getElementById("sinResultadosMovil");
+
+    function norm(str) {
+      return (str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function aplicarFiltrosEnVivo() {
+      const qVal = norm(filtroNombre?.value || "");
+      const platVal = (filtroPlataforma?.value || "").trim();
+      const catVal = (filtroCategoria?.value || "").trim();
+      const stockVal = (filtroStock?.value || "").trim();
+
+      let visiblesTabla = 0;
+      let visiblesMovil = 0;
+
+      itemsProducto.forEach((el) => {
+        const matchBuscar = !qVal || norm(el.dataset.buscar).includes(qVal);
+        const matchPlat = !platVal || (el.dataset.plataforma || "") === platVal;
+        const matchCat = !catVal || (el.dataset.categoria || "") === catVal;
+        const matchStock = !stockVal || (el.dataset.stock || "") === stockVal;
+
+        const visible = matchBuscar && matchPlat && matchCat && matchStock;
+        el.classList.toggle("d-none", !visible);
+
+        if (visible) {
+          if (el.tagName === "TR") visiblesTabla++;
+          else visiblesMovil++;
+        }
+      });
+
+      const totalVisible = Math.max(visiblesTabla, visiblesMovil);
+      if (contadorEl) contadorEl.textContent = String(totalVisible);
+
+      sinResultadosTabla?.classList.toggle("d-none", visiblesTabla > 0);
+      sinResultadosMovil?.classList.toggle("d-none", visiblesMovil > 0);
+
+      const tieneFiltroActivo = Boolean(qVal || platVal || catVal || stockVal);
+      btnLimpiar?.classList.toggle("d-none", !tieneFiltroActivo);
+
+      document.querySelectorAll(".stat-filtro").forEach((card) => {
+        card.classList.toggle("active-stat", Boolean(stockVal) && card.dataset.estado === stockVal);
+      });
+
+      const params = new URLSearchParams();
+      if (filtroNombre?.value.trim()) params.set("q", filtroNombre.value.trim());
+      if (platVal) params.set("plataforma", platVal);
+      if (catVal) params.set("categoria", catVal);
+      if (stockVal) params.set("estado_stock", stockVal);
+      const nuevaUrl = params.toString()
+        ? `${window.location.pathname}?${params.toString()}`
+        : window.location.pathname;
+      window.history.replaceState({}, "", nuevaUrl);
+    }
+
+    filtroNombre?.addEventListener("input", aplicarFiltrosEnVivo);
+    filtroPlataforma?.addEventListener("change", aplicarFiltrosEnVivo);
+    filtroCategoria?.addEventListener("change", aplicarFiltrosEnVivo);
+    filtroStock?.addEventListener("change", aplicarFiltrosEnVivo);
+
+    document.querySelectorAll(".stat-filtro").forEach((card) => {
+      card.addEventListener("click", () => {
+        if (!filtroStock) return;
+        const elegido = card.dataset.estado || "";
+        filtroStock.value = filtroStock.value === elegido ? "" : elegido;
+        aplicarFiltrosEnVivo();
+      });
+    });
+
+    btnLimpiar?.addEventListener("click", () => {
+      if (filtroNombre) filtroNombre.value = "";
+      if (filtroPlataforma) filtroPlataforma.value = "";
+      if (filtroCategoria) filtroCategoria.value = "";
+      if (filtroStock) filtroStock.value = "";
+      aplicarFiltrosEnVivo();
+    });
+
+    formFiltros?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      aplicarFiltrosEnVivo();
+    });
+
+    document.querySelectorAll(".btn-abrir-eliminar").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("modalProdTitulo").textContent = btn.dataset.titulo;
+        document.getElementById("modalProdSku").textContent = btn.dataset.sku;
+        document.getElementById("formEliminarProducto").setAttribute("action", btn.dataset.url);
+      });
+    });
+
+    setTimeout(() => {
+      document.querySelectorAll(".toast").forEach((el) => {
+        const instance = bootstrap.Toast.getOrCreateInstance(el);
+        instance.hide();
+      });
+    }, 5000);
+  </script>
+</body>
+</html>

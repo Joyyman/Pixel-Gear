@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ accion }} Producto — Pixel-Gear</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --pg-purple: #6f2dbd;
+      --pg-purple-dark: #4c1d95;
+      --pg-pink: #d63384;
+      --pg-bg: #faf7ff;
+    }
+    body {
+      background-color: var(--pg-bg);
+      color: #1f2937;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .hero-form {
+      background: linear-gradient(135deg, var(--pg-purple-dark), var(--pg-purple), var(--pg-pink));
+      color: #fff;
+      border-radius: 18px;
+    }
+    .section-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid rgba(111, 45, 189, 0.14);
+      box-shadow: 0 6px 20px rgba(76, 29, 149, 0.05);
+      border-left: 4px solid var(--pg-purple);
+    }
+    .btn-pg {
+      background: linear-gradient(135deg, var(--pg-purple), var(--pg-pink));
+      color: #fff;
+      border: none;
+      font-weight: 600;
+    }
+    .btn-pg:hover {
+      color: #fff;
+      opacity: 0.95;
+    }
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .stock-sin-stock {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+    .stock-critico {
+      background-color: #f3e8ff;
+      color: #6b21a8;
+    }
+    .stock-bajo {
+      background-color: #fef9c3;
+      color: #a16207;
+    }
+    .stock-adecuado {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+    .dropzone-box {
+      background: #fdf4ff;
+      border: 2px dashed #c084fc;
+      border-radius: 16px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .dropzone-box.drag-active {
+      background: #fae8ff;
+      border-color: var(--pg-pink);
+      border-style: solid;
+      transform: scale(1.01);
+      box-shadow: 0 10px 24px rgba(214, 51, 132, 0.14);
+    }
+    .preview-box {
+      min-height: 205px;
+      background: #fdf4ff;
+      border: 2px dashed #d8b4fe;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+    }
+    .preview-box img {
+      max-height: 175px;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .visually-hidden-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container py-3 py-md-4" style="max-width: 980px;">
+    <div class="hero-form p-3 p-md-4 mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 shadow-sm">
+      <div>
+        <h1 class="h4 fw-bold mb-1">
+          <i class="bi {% if accion == 'Editar' %}bi-pencil-square{% else %}bi-plus-circle{% endif %} me-2"></i>
+          {{ accion }} Producto en Pixel-Gear
+        </h1>
+        <p class="small mb-0 opacity-90">
+          Al guardar se registra en el inventario; si cierras o actualizas la pestaña, tu borrador queda respaldado.
+        </p>
+      </div>
+      <a href="{% url 'catalogo' %}" class="btn btn-light btn-sm fw-semibold align-self-start align-self-sm-auto">
+        <i class="bi bi-arrow-left me-1"></i> Volver al inventario
+      </a>
+    </div>
+
+    <div id="bannerBorrador" class="alert alert-info d-none d-flex flex-wrap justify-content-between align-items-center gap-2 rounded-3 mb-3">
+      <div class="small">
+        <i class="bi bi-clock-history me-1"></i>
+        Se restauró un borrador guardado automáticamente antes de cerrar o actualizar la página.
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-dark" id="btnDescartarBorrador">
+        Descartar borrador
+      </button>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-3 small mb-3">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger rounded-3 small mb-3">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="productoForm" novalidate>
+      {% csrf_token %}
+
+      <div class="section-card p-3 p-md-4 mb-3">
+        <h2 class="h6 fw-bold text-uppercase mb-3" style="color:var(--pg-purple-dark);">
+          <i class="bi bi-upc-scan me-1"></i> 1. Identificación y SKU
+        </h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-7">
+            <label for="id_titulo" class="form-label fw-semibold">Nombre del producto</label>
+            {{ form.titulo }}
+            {% for err in form.titulo.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12 col-md-5">
+            <label for="id_sku" class="form-label fw-semibold">SKU (Automático)</label>
+            <div class="input-group">
+              {{ form.sku }}
+              <button type="button" class="btn btn-outline-primary" id="btnGenerarSku" title="Generar SKU sugerido">
+                <i class="bi bi-arrow-repeat"></i>
+              </button>
+            </div>
+            <div class="form-text">Si lo dejas vacío, se genera automáticamente al guardar.</div>
+            {% for err in form.sku.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card p-3 p-md-4 mb-3" style="border-left-color: var(--pg-pink);">
+        <h2 class="h6 fw-bold text-uppercase mb-3" style="color:var(--pg-pink);">
+          <i class="bi bi-layers me-1"></i> 2. Categoría, Formato y Plataforma
+        </h2>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label for="id_categoria" class="form-label fw-semibold">Tipo de producto</label>
+            {{ form.categoria }}
+            {% for err in form.categoria.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12 col-md-6" id="contenedorFormato">
+            <label for="id_formato" class="form-label fw-semibold">Formato de Videojuego</label>
+            {{ form.formato }}
+            <div class="form-text">Disponible para Videojuego (Físico, Game-Key Card o Código de Descarga).</div>
+            {% for err in form.formato.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="id_plataforma" class="form-label fw-semibold">Plataforma</label>
+            {{ form.plataforma }}
+            {% for err in form.plataforma.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="{{ form.nueva_plataforma.id_for_label }}" class="form-label fw-semibold">Añadir plataforma nueva</label>
+            {{ form.nueva_plataforma }}
+            <div class="form-text">Si escribes un nombre aquí, se creará y asignará al guardar.</div>
+            {% for err in form.nueva_plataforma.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card p-3 p-md-4 mb-3">
+        <h2 class="h6 fw-bold text-uppercase mb-3" style="color:var(--pg-purple-dark);">
+          <i class="bi bi-cash-coin me-1"></i> 3. Inventario, Precio CLP y Detalles
+        </h2>
+        <div class="row g-3">
+          <div class="col-12 col-sm-6 col-md-4">
+            <label for="id_stock_actual" class="form-label fw-semibold">Unidades en Stock</label>
+            {{ form.stock_actual }}
+            <div class="mt-2">
+              <span id="previewStockBadge" class="stock-badge stock-sin-stock">
+                <i class="bi bi-info-circle" id="previewStockIcon"></i>
+                <span id="previewStockTexto">Sin stock (0)</span>
+              </span>
+            </div>
+            {% for err in form.stock_actual.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12 col-sm-6 col-md-4">
+            <label for="{{ form.precio_clp.id_for_label }}" class="form-label fw-semibold">Precio (CLP)</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              {{ form.precio_clp }}
+              <span class="input-group-text">CLP</span>
+            </div>
+            <div class="form-text">Formato automático con separador de miles en CLP.</div>
+            {% for err in form.precio_clp.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label for="{{ form.condicion.id_for_label }}" class="form-label fw-semibold">Condición</label>
+            {{ form.condicion }}
+            {% for err in form.condicion.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12">
+            <label for="{{ form.edicion_especial.id_for_label }}" class="form-label fw-semibold">Edición especial o nota adicional (opcional)</label>
+            {{ form.edicion_especial }}
+            {% for err in form.edicion_especial.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card p-3 p-md-4 mb-4" style="border-left-color: var(--pg-pink);">
+        <h2 class="h6 fw-bold text-uppercase mb-3" style="color:var(--pg-pink);">
+          <i class="bi bi-image me-1"></i> 4. Imagen Referencial
+        </h2>
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-md-7">
+            <div id="dropzoneImagen" class="dropzone-box" role="button" tabindex="0" aria-label="Arrastra una imagen aquí o haz clic para seleccionarla desde tu PC">
+              <div class="fs-2 mb-1" style="color:var(--pg-purple);"><i class="bi bi-cloud-arrow-up-fill"></i></div>
+              <div class="fw-semibold">Arrastra y suelta tu imagen aquí</div>
+              <div class="small text-muted mb-3">o elige un archivo desde tu PC (JPG, PNG, WEBP)</div>
+
+              <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm px-3" id="btnSeleccionarPc">
+                  <i class="bi bi-laptop me-1"></i> Elegir desde PC
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm px-3 d-none" id="btnLimpiarImagen">
+                  <i class="bi bi-trash3 me-1"></i> Quitar selección
+                </button>
+              </div>
+              <div class="small fw-medium mt-2 text-primary" id="nombreArchivoSeleccionado"></div>
+            </div>
+
+            <div class="visually-hidden-file">
+              {{ form.imagen }}
+            </div>
+
+            <div id="errorTipoImagen" class="text-danger small mt-2 d-none">
+              <i class="bi bi-exclamation-circle me-1"></i> Selecciona un archivo de imagen válido (JPG, PNG, WEBP, etc.).
+            </div>
+
+            {% for err in form.imagen.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-12 col-md-5">
+            <div class="preview-box" id="previewImagenBox">
+              {% if producto and producto.imagen %}
+                <img src="{{ producto.imagen.url }}" alt="{{ producto.titulo }}" id="imgPreviewTag" />
+                <span class="small text-muted mt-2">Imagen actual guardada</span>
+              {% else %}
+                <div class="text-center text-muted small" id="imgPlaceholder">
+                  <i class="bi bi-image fs-3 d-block mb-1"></i>
+                  Vista previa sin recorte
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
+        <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary px-4 py-2">
+          <i class="bi bi-x-lg me-1"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-pg px-4 py-2">
+          <i class="bi bi-check-lg me-1"></i> Guardar producto
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const DRAFT_KEY = "pixel_gear_draft_{{ accion }}_{% if producto %}{{ producto.pk }}{% else %}nuevo{% endif %}";
+    const formEl = document.getElementById("productoForm");
+    const catSelect = document.getElementById("id_categoria");
+    const fmtBox = document.getElementById("contenedorFormato");
+    const fmtSelect = document.getElementById("id_formato");
+    const precioInput = document.querySelector(".precio-clp-input");
+    const stockInput = document.getElementById("id_stock_actual");
+    const tituloInput = document.getElementById("id_titulo");
+    const skuInput = document.getElementById("id_sku");
+    const imgInput = document.getElementById("id_imagen_input");
+    const dropzone = document.getElementById("dropzoneImagen");
+    const btnSeleccionarPc = document.getElementById("btnSeleccionarPc");
+    const btnLimpiarImagen = document.getElementById("btnLimpiarImagen");
+    const nombreArchivoEl = document.getElementById("nombreArchivoSeleccionado");
+    const errorTipoImagen = document.getElementById("errorTipoImagen");
+    const previewBox = document.getElementById("previewImagenBox");
+    const bannerBorrador = document.getElementById("bannerBorrador");
+
+    const previewInicialHTML = previewBox ? previewBox.innerHTML : "";
+
+    function toggleFormato() {
+      if (!catSelect || !fmtBox) return;
+      const esJuego = catSelect.value === "VIDEOJUEGO";
+      fmtBox.style.display = esJuego ? "" : "none";
+      if (!esJuego && fmtSelect) {
+        fmtSelect.value = "";
+      }
+    }
+
+    function formatearMilesCLP(el) {
+      if (!el) return;
+      const digitos = el.value.replace(/\D/g, "");
+      if (!digitos) {
+        el.value = "";
+        return;
+      }
+      const formateado = Number(digitos).toLocaleString("es-CL");
+      if (el.value !== formateado) {
+        const diff = formateado.length - el.value.length;
+        const pos = Math.max(0, (el.selectionStart || formateado.length) + diff);
+        el.value = formateado;
+        if (document.activeElement === el && typeof el.setSelectionRange === "function") {
+          el.setSelectionRange(pos, pos);
+        }
+      }
+    }
+
+    function actualizarAlertaStock() {
+      if (!stockInput) return;
+      const n = Math.max(0, parseInt(stockInput.value || "0", 10) || 0);
+      const badge = document.getElementById("previewStockBadge");
+      const texto = document.getElementById("previewStockTexto");
+      const icon = document.getElementById("previewStockIcon");
+      if (!badge || !texto || !icon) return;
+
+      badge.className = "stock-badge";
+      if (n === 0) {
+        badge.classList.add("stock-sin-stock");
+        icon.className = "bi bi-x-octagon-fill";
+        texto.textContent = "Sin stock (0)";
+      } else if (n <= 5) {
+        badge.classList.add("stock-critico");
+        icon.className = "bi bi-exclamation-triangle-fill";
+        texto.textContent = `Stock crítico (${n})`;
+      } else if (n <= 12) {
+        badge.classList.add("stock-bajo");
+        icon.className = "bi bi-exclamation-circle-fill";
+        texto.textContent = `Stock bajo (${n})`;
+      } else {
+        badge.classList.add("stock-adecuado");
+        icon.className = "bi bi-check-circle-fill";
+        texto.textContent = `Stock adecuado (${n})`;
+      }
+    }
+
+    function procesarArchivoImagen(file) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        errorTipoImagen?.classList.remove("d-none");
+        return;
+      }
+      errorTipoImagen?.classList.add("d-none");
+
+      if (imgInput && typeof DataTransfer !== "undefined") {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        imgInput.files = dt.files;
+      }
+
+      if (nombreArchivoEl) {
+        nombreArchivoEl.textContent = `Archivo listo: ${file.name}`;
+      }
+      btnLimpiarImagen?.classList.remove("d-none");
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (previewBox) {
+          previewBox.innerHTML = `<img src="${e.target.result}" alt="Vista previa" /><span class="small text-muted mt-2">Vista previa sin recorte</span>`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    btnSeleccionarPc?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      imgInput?.click();
+    });
+
+    btnLimpiarImagen?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (imgInput) imgInput.value = "";
+      if (nombreArchivoEl) nombreArchivoEl.textContent = "";
+      errorTipoImagen?.classList.add("d-none");
+      btnLimpiarImagen.classList.add("d-none");
+      if (previewBox) previewBox.innerHTML = previewInicialHTML;
+    });
+
+    dropzone?.addEventListener("click", () => {
+      imgInput?.click();
+    });
+
+    dropzone?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        imgInput?.click();
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((evtName) => {
+      dropzone?.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add("drag-active");
+      });
+    });
+
+    ["dragleave", "dragend", "drop"].forEach((evtName) => {
+      dropzone?.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("drag-active");
+      });
+    });
+
+    dropzone?.addEventListener("drop", (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length > 0) {
+        procesarArchivoImagen(files[0]);
+      }
+    });
+
+    imgInput?.addEventListener("change", () => {
+      const file = imgInput.files && imgInput.files[0];
+      if (file) {
+        procesarArchivoImagen(file);
+      }
+    });
+
+    document.getElementById("btnGenerarSku")?.addEventListener("click", () => {
+      const base = (tituloInput?.value || "ITEM")
+        .replace(/[^A-Za-z0-9]/g, "")
+        .toUpperCase()
+        .slice(0, 4)
+        .padEnd(4, "X");
+      const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
+      if (skuInput) skuInput.value = `PG-${base}-${rnd}`;
+      guardarBorrador();
+    });
+
+    function guardarBorrador() {
+      if (!formEl) return;
+      const data = {};
+      formEl.querySelectorAll("input, select").forEach((el) => {
+        if (!el.name || el.name === "csrfmiddlewaretoken" || el.type === "file") return;
+        data[el.name] = el.value;
+      });
+      const tieneContenido = Object.values(data).some((v) => String(v || "").trim() !== "");
+      if (tieneContenido) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+      }
+    }
+
+    function restaurarBorrador() {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw || !formEl) return;
+      try {
+        const data = JSON.parse(raw);
+        let aplicado = false;
+        Object.entries(data).forEach(([name, val]) => {
+          const el = formEl.querySelector(`[name="${name}"]`);
+          if (el && val !== undefined && val !== null) {
+            if ("{{ accion }}" === "Registrar" && val !== "") {
+              el.value = val;
+              aplicado = true;
+            } else if ("{{ accion }}" === "Editar" && val !== "" && el.value !== val) {
+              el.value = val;
+              aplicado = true;
+            }
+          }
+        });
+        if (aplicado) {
+          bannerBorrador?.classList.remove("d-none");
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("btnDescartarBorrador")?.addEventListener("click", () => {
+      localStorage.removeItem(DRAFT_KEY);
+      bannerBorrador?.classList.add("d-none");
+      window.location.reload();
+    });
+
+    formEl?.addEventListener("input", () => {
+      formatearMilesCLP(precioInput);
+      actualizarAlertaStock();
+      guardarBorrador();
+    });
+
+    catSelect?.addEventListener("change", () => {
+      toggleFormato();
+      guardarBorrador();
+    });
+
+    formEl?.addEventListener("submit", () => {
+      localStorage.removeItem(DRAFT_KEY);
+    });
+
+    window.addEventListener("pagehide", guardarBorrador);
+    window.addEventListener("beforeunload", guardarBorrador);
+
+    restaurarBorrador();
+    toggleFormato();
+    formatearMilesCLP(precioInput);
+    actualizarAlertaStock();
+  </script>
+</body>
+</html>

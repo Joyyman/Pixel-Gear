@@ -1,0 +1,162 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso — Pixel-Gear</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'img/logo.jpg' %}" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --pg-purple: #6f2dbd;
+      --pg-purple-dark: #4c1d95;
+      --pg-pink: #d63384;
+      --pg-bg-soft: #faf7ff;
+    }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #f3e8ff, var(--pg-bg-soft) 45%, #fce7f3 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid rgba(111, 45, 189, 0.14);
+      box-shadow: 0 18px 40px rgba(76, 29, 149, 0.12);
+      overflow: hidden;
+    }
+    .login-header {
+      background: linear-gradient(135deg, var(--pg-purple-dark), var(--pg-purple), var(--pg-pink));
+      color: #fff;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .login-logo {
+      max-height: 76px;
+      max-width: 220px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px;
+      margin-bottom: 0.65rem;
+    }
+    .btn-pg-primary {
+      background: linear-gradient(135deg, var(--pg-purple), var(--pg-pink));
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-pg-primary:hover {
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(111, 45, 189, 0.25);
+    }
+    .form-control:focus {
+      border-color: var(--pg-purple);
+      box-shadow: 0 0 0 0.2rem rgba(111, 45, 189, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <img
+        src="{% static 'img/logo.jpg' %}"
+        alt="Logo Pixel-Gear"
+        class="login-logo"
+        onerror="this.classList.add('d-none'); document.getElementById('fallbackIconLogin').classList.remove('d-none');"
+      />
+      <div id="fallbackIconLogin" class="fs-3 mb-1 d-none"><i class="bi bi-controller"></i></div>
+      <h1 class="h4 fw-bold mb-1">Acceso Pixel-Gear</h1>
+      <p class="small mb-0 opacity-90">Gestión de inventario y catálogo en CLP</p>
+    </div>
+
+    <div class="p-4">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} d-flex align-items-start gap-2 rounded-3 py-2 px-3 mb-3" role="alert">
+            <i class="bi {% if message.tags == 'error' %}bi-exclamation-octagon-fill{% elif message.tags == 'success' %}bi-check-circle-fill{% else %}bi-info-circle-fill{% endif %} mt-1 flex-shrink-0"></i>
+            <div class="small fw-medium">{{ message }}</div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label for="id_username" class="form-label fw-semibold small text-secondary">Usuario</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-person-fill"></i></span>
+            <input
+              type="text"
+              name="username"
+              id="id_username"
+              class="form-control {% if credenciales_invalidas %}is-invalid{% endif %}"
+              value="{{ usuario_ingresado }}"
+              placeholder="Ingresa tu usuario"
+              autocomplete="username"
+              autofocus
+              required
+            />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="id_password" class="form-label fw-semibold small text-secondary">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
+            <input
+              type="password"
+              name="password"
+              id="id_password"
+              class="form-control {% if credenciales_invalidas %}is-invalid{% endif %}"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="btn btn-outline-secondary" id="togglePassword" aria-label="Mostrar u ocultar contraseña">
+              <i class="bi bi-eye" id="togglePasswordIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-pg-primary">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Ingresar
+          </button>
+          <a href="{% url 'catalogo' %}" class="btn btn-light btn-sm text-muted py-2">
+            <i class="bi bi-arrow-left me-1"></i> Volver al inventario
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const btnToggle = document.getElementById("togglePassword");
+    const inputPass = document.getElementById("id_password");
+    const iconPass = document.getElementById("togglePasswordIcon");
+    if (btnToggle && inputPass && iconPass) {
+      btnToggle.addEventListener("click", () => {
+        const esPassword = inputPass.type === "password";
+        inputPass.type = esPassword ? "text" : "password";
+        iconPass.className = esPassword ? "bi bi-eye-slash" : "bi bi-eye";
+      });
+    }
+  </script>
+</body>
+</html>

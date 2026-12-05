@@ -1,0 +1,35 @@
+<!-- templates/inventario/reporte_ventas.html -->
+{% extends "base.html" %}
+{% block title %}Reporte de Ventas CLP | Pixel-Gear{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Reporte Consolidado de Ventas (CLP)</h1>
+  <span class="badge bg-dark fs-6">Total: {{ total_general_clp }}</span>
+</div>
+<div class="card card-producto p-3 bg-white">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Plataforma</th>
+          <th>Unidades Vendidas</th>
+          <th>Total Facturado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reportes %}
+          <tr>
+            <td>{{ r.titulo }}</td>
+            <td>{{ r.plataforma }}</td>
+            <td>{{ r.unidades_vendidas }}</td>
+            <td><strong>{{ r.total_formato_clp }}</strong></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center text-muted">Sin ventas en el período seleccionado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

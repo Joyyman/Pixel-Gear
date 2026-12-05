@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reporte de Inventario — Pixel-Gear</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #1f2937;
+      margin: 24px;
+      font-size: 12px;
+      background: #ffffff;
+    }
+    .pdf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #6f2dbd;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo-pdf {
+      height: 58px;
+      width: auto;
+      max-width: 150px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid #e9d5ff;
+      padding: 3px;
+      background: #faf7ff;
+    }
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #6f2dbd;
+      margin: 0;
+    }
+    .brand-subtitle {
+      font-size: 11px;
+      color: #d63384;
+      font-weight: 700;
+      margin: 2px 0 0 0;
+    }
+    .meta-info {
+      text-align: right;
+      font-size: 11px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+    .summary-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .summary-card {
+      flex: 1;
+      background: #faf7ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .summary-label {
+      font-size: 10px;
+      color: #6b7280;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .summary-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #4c1d95;
+      margin-top: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      background: #4c1d95;
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 11px;
+    }
+    tr:nth-child(even) td {
+      background: #fdfaff;
+    }
+    .text-end {
+      text-align: right;
+    }
+    @media print {
+      body {
+        margin: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pdf-header">
+    <div class="brand-box">
+      {% if logo_uri %}
+        <img src="{{ logo_uri }}" alt="Logo Pixel-Gear" class="brand-logo-pdf" />
+      {% else %}
+        <img src="{% static 'img/logo.jpg' %}" alt="Logo Pixel-Gear" class="brand-logo-pdf" />
+      {% endif %}
+      <div>
+        <h1 class="brand-title">PIXEL-GEAR</h1>
+        <p class="brand-subtitle">Reporte Oficial de Inventario en CLP</p>
+      </div>
+    </div>
+    <div class="meta-info">
+      <div><strong>Generado:</strong> {{ fecha_generacion }}</div>
+      <div><strong>Moneda:</strong> Pesos Chilenos (CLP)</div>
+    </div>
+  </div>
+
+  <div class="summary-row">
+    <div class="summary-card">
+      <div class="summary-label">Total de productos</div>
+      <div class="summary-value">{{ total_items }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Unidades en stock</div>
+      <div class="summary-value">{{ total_unidades }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Valorización total</div>
+      <div class="summary-value" style="color:#d63384;">{{ valor_total_clp }}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>SKU</th>
+        <th>Producto</th>
+        <th>Tipo / Formato</th>
+        <th>Plataforma</th>
+        <th>Estado</th>
+        <th class="text-end">Stock</th>
+        <th class="text-end">Precio CLP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in filas %}
+        <tr>
+          <td><strong>{{ f.sku }}</strong></td>
+          <td>{{ f.titulo }}</td>
+          <td>{{ f.categoria }}{% if f.formato != "—" %} ({{ f.formato }}){% endif %}</td>
+          <td>{{ f.plataforma }}</td>
+          <td>{{ f.estado }}</td>
+          <td class="text-end">{{ f.stock }}</td>
+          <td class="text-end"><strong>{{ f.precio_clp }}</strong></td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" style="text-align:center; padding:18px; color:#6b7280;">
+            No hay productos registrados en el inventario.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if auto_print %}
+    <script>
+      window.addEventListener("load", () => setTimeout(() => window.print(), 250));
+    </script>
+  {% endif %}
+</body>
+</html>
