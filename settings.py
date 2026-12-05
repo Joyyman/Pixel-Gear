@@ -3,29 +3,22 @@ from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Carga variables desde .env en desarrollo local (en la nube las lee del entorno)
 load_dotenv(BASE_DIR / ".env")
 
-# SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
     "django-insecure-cambiar-en-produccion-por-una-clave-segura",
 )
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "False").strip().lower() == "true"
 
-# Hosts permitidos (separa múltiples dominios con comas en ALLOWED_HOSTS)
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
 
-# Orígenes confiables para formularios/CSRF en HTTPS en la nube
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
@@ -38,7 +31,6 @@ if not CSRF_TRUSTED_ORIGINS and not DEBUG:
         if host not in ("127.0.0.1", "localhost")
     ]
 
-# Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -47,8 +39,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "whitenoise.runserver_nostatic",
     "django.contrib.staticfiles",
-    # Apps del proyecto
-    "NOMBRE_APP_INVENTARIO",
+    "inventario",
 ]
 
 MIDDLEWARE = [
@@ -62,7 +53,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "NOMBRE_CARPETA_WSGI.urls"
+ROOT_URLCONF = "pixel_gear.urls"
 
 TEMPLATES = [
     {
@@ -80,10 +71,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "NOMBRE_CARPETA_WSGI.wsgi.application"
+WSGI_APPLICATION = "pixel_gear.wsgi.application"
 
-# Database
-# Usa DATABASE_URL si está definida en la nube; si no, usa variables DB_* o SQLite local
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
 if DATABASE_URL:
@@ -94,18 +83,6 @@ if DATABASE_URL:
             ssl_require=os.environ.get("DB_SSL_REQUIRE", "True").strip().lower() == "true",
         )
     }
-elif os.environ.get("DB_NAME"):
-    DATABASES = {
-        "default": {
-            "ENGINE": os.environ.get("DB_ENGINE", "django.db.backends.mysql"),
-            "NAME": os.environ.get("DB_NAME"),
-            "USER": os.environ.get("DB_USER", "root"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
-            "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
-            "PORT": os.environ.get("DB_PORT", "3306"),
-            "CONN_MAX_AGE": 600,
-        }
-    }
 else:
     DATABASES = {
         "default": {
@@ -114,34 +91,22 @@ else:
         }
     }
 
-# Password validation
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
-    },
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# Internationalization (Chile / español)
 LANGUAGE_CODE = "es-cl"
 TIME_ZONE = "America/Santiago"
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").exists() else []
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Media files (si usas archivos subidos)
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -154,12 +119,10 @@ STORAGES = {
     },
 }
 
-# Seguridad extra cuando DEBUG es False (producción HTTPS)
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "True").strip().lower() == "true"
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
-# Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
