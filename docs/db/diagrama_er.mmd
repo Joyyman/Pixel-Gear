@@ -1,0 +1,20 @@
+erDiagram
+    PLATAFORMA {
+        bigint id PK
+        varchar nombre UK
+        varchar fabricante
+    }
+    PRODUCTO {
+        bigint id PK
+        varchar sku UK
+        varchar titulo
+        varchar categoria
+        varchar formato
+        bigint plataforma_id FK
+        int stock_actual
+        int precio_clp
+        varchar condicion
+        varchar edicion_especial
+        varchar imagen
+    }
+    PLATAFORMA ||--o{ PRODUCTO : agrupa
