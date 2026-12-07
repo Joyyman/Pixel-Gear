@@ -254,8 +254,12 @@
         </div>
       {% endif %}
 
-      <form method="post" enctype="multipart/form-data" id="form-producto">
+      <form method="post" enctype="multipart/form-data" id="form-producto" novalidate>
         {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger rounded-3">{{ form.non_field_errors }}</div>
+        {% endif %}
 
         <div class="row g-3">
           <div class="col-md-5">
@@ -325,7 +329,7 @@
             <input type="file"
                    name="{{ form.imagen.html_name }}"
                    id="{{ form.imagen.id_for_label }}"
-                   accept="image/*"
+                   accept="image/png,image/jpeg,image/webp"
                    class="hidden-file-input">
 
             <div id="dropzone-imagen"
@@ -340,7 +344,7 @@
                 Arrastra y suelta tu imagen aquí, o <span style="color: var(--brand-purple); text-decoration: underline;">explora en tu equipo</span>
               </div>
               <div class="small mt-1" style="color: var(--text-muted-pg);">
-                Obligatoria · PNG, JPG o WEBP · Sin recorte (<code>object-fit: contain</code>)
+                Obligatoria · PNG, JPG o WEBP · Máx. 5 MB · Sin recorte (<code>object-fit: contain</code>)
               </div>
 
               <div class="mt-2">
@@ -364,10 +368,17 @@
               <span class="small fw-semibold mb-2" style="color: var(--brand-purple-dark);">Vista previa</span>
               <div class="preview-frame">
                 {% if producto and producto.imagen_url %}
-                  <img id="img-preview" src="{{ producto.imagen_url }}" alt="Vista previa">
+                  <img id="img-preview"
+                       src="{{ producto.imagen_url }}"
+                       alt="Vista previa"
+                       onerror="this.style.display='none'; document.getElementById('preview-placeholder').style.display='block';">
                   <span id="preview-placeholder" class="preview-empty" style="display: none;">Sin imagen</span>
                 {% else %}
-                  <img id="img-preview" src="" alt="Vista previa" style="display: none;">
+                  <img id="img-preview"
+                       src=""
+                       alt="Vista previa"
+                       style="display: none;"
+                       onerror="this.style.display='none'; document.getElementById('preview-placeholder').style.display='block';">
                   <span id="preview-placeholder" class="preview-empty">Sin imagen</span>
                 {% endif %}
               </div>
@@ -377,7 +388,7 @@
 
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--border-purple) !important;">
           <a href="{% url 'catalogo' %}" class="btn btn-pg-cancel rounded-pill px-4">Cancelar</a>
-          <button type="submit" class="btn btn-pg-primary rounded-pill px-4">Guardar producto</button>
+          <button type="submit" id="btn-guardar-producto" class="btn btn-pg-primary rounded-pill px-4">Guardar producto</button>
         </div>
       </form>
     </div>
@@ -393,6 +404,11 @@
       const badgeArchivo = document.getElementById("archivo-seleccionado-badge");
       const nombreArchivo = document.getElementById("archivo-seleccionado-nombre");
       const errorImagenJs = document.getElementById("error-imagen-js");
+      const btnGuardar = document.getElementById("btn-guardar-producto");
+      const MAX_BYTES = 5 * 1024 * 1024;
+      const TIPOS_PERMITIDOS = ["image/png", "image/jpeg", "image/webp"];
+
+      if (!formEl || !inputFile || !dropzone || !imgPreview) return;
 
       function mostrarErrorImagen(msg) {
         if (!errorImagenJs) return;
@@ -400,12 +416,19 @@
         errorImagenJs.style.display = msg ? "block" : "none";
       }
 
-      function mostrarArchivo(file) {
-        if (!file) return;
-        if (!file.type || !file.type.startsWith("image/")) {
-          mostrarErrorImagen("Selecciona un archivo de imagen válido (PNG, JPG o WEBP).");
-          return;
+      function validarYMostrarArchivo(file) {
+        if (!file) return false;
+
+        if (!TIPOS_PERMITIDOS.includes(file.type)) {
+          mostrarErrorImagen("Formato no válido. Usa PNG, JPG o WEBP.");
+          return false;
         }
+
+        if (file.size > MAX_BYTES) {
+          mostrarErrorImagen("La imagen supera el límite de 5 MB.");
+          return false;
+        }
+
         mostrarErrorImagen("");
 
         if (badgeArchivo && nombreArchivo) {
@@ -421,6 +444,7 @@
           if (placeholder) placeholder.style.display = "none";
         };
         reader.readAsDataURL(file);
+        return true;
       }
 
       dropzone.addEventListener("click", () => inputFile.click());
@@ -432,7 +456,14 @@
       });
 
       inputFile.addEventListener("change", function () {
-        if (this.files && this.files[0]) mostrarArchivo(this.files[0]);
+        if (this.files && this.files[0]) {
+          if (!validarYMostrarArchivo(this.files[0])) {
+            this.value = "";
+            imgPreview.removeAttribute("src");
+            imgPreview.style.display = "none";
+            if (placeholder) placeholder.style.display = "block";
+          }
+        }
       });
 
       ["dragenter", "dragover"].forEach((ev) => {
@@ -460,10 +491,7 @@
         if (!dt || !dt.files || !dt.files.length) return;
 
         const droppedFile = dt.files[0];
-        if (!droppedFile.type || !droppedFile.type.startsWith("image/")) {
-          mostrarErrorImagen("Selecciona un archivo de imagen válido (PNG, JPG o WEBP).");
-          return;
-        }
+        if (!validarYMostrarArchivo(droppedFile)) return;
 
         try {
           const transfer = new DataTransfer();
@@ -471,19 +499,27 @@
           inputFile.files = transfer.files;
           inputFile.dispatchEvent(new Event("change", { bubbles: true }));
         } catch (err) {
-          mostrarArchivo(droppedFile);
+          mostrarErrorImagen("No se pudo adjuntar el archivo arrastrado. Haz clic para seleccionarlo.");
         }
       });
 
       formEl.addEventListener("submit", (e) => {
-        const tienePreviaVisible = imgPreview.style.display !== "none" && Boolean(imgPreview.getAttribute("src"));
         const tieneArchivoInput = Boolean(inputFile.files && inputFile.files.length);
+        const tieneImagenPrevia =
+          imgPreview.style.display !== "none" &&
+          Boolean((imgPreview.getAttribute("src") || "").trim());
 
-        if (!tieneArchivoInput && !tienePreviaVisible) {
+        if (!tieneArchivoInput && !tieneImagenPrevia) {
           e.preventDefault();
           dropzone.classList.add("is-dragover");
           mostrarErrorImagen("Debes seleccionar o arrastrar una imagen para el producto.");
           dropzone.focus();
+          return;
+        }
+
+        if (btnGuardar) {
+          btnGuardar.disabled = true;
+          btnGuardar.textContent = "Guardando...";
         }
       });
     });
