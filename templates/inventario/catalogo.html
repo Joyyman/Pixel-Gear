@@ -1,0 +1,404 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo — Pixel-Gear</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #fcfaff;
+      --bg-surface: #ffffff;
+      --bg-purple-tint: #f4ebff;
+      --bg-pink-tint: #fff0f7;
+      --border-purple: #e7d4ff;
+      --border-pink: #f9cde4;
+      --text-ink: #1e1530;
+      --text-muted-pg: #63557d;
+      --brand-purple: #7e22ce;
+      --brand-purple-dark: #581c87;
+      --brand-pink: #db2777;
+      --brand-pink-dark: #9d174d;
+    }
+
+    body {
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg-base) 60%, #f9f0ff 100%);
+      color: var(--text-ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .navbar-pg {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-purple);
+    }
+
+    .company-logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-purple);
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .company-logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border-purple);
+      border-radius: 16px;
+      padding: 0.9rem 1.1rem;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(126, 34, 206, 0.08);
+    }
+
+    .filter-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-purple);
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(126, 34, 206, 0.04);
+    }
+
+    .product-row-card {
+      background: #ffffff;
+      border: 1px solid var(--border-purple);
+      border-radius: 18px;
+      padding: 1rem 1.2rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .product-row-card:hover {
+      transform: translateY(-2px);
+      border-color: #d8b4fe;
+      box-shadow: 0 10px 26px rgba(126, 34, 206, 0.08);
+    }
+
+    .thumb-box {
+      width: 92px;
+      height: 92px;
+      border-radius: 14px;
+      border: 1px solid var(--border-purple);
+      background-color: #ffffff;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .thumb-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--bg-purple-tint);
+      color: var(--brand-purple-dark);
+      border: 1px solid var(--border-purple);
+      border-radius: 999px;
+      padding: 0.22rem 0.72rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .price-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-purple-tint);
+      color: var(--brand-purple-dark);
+      border: 1px solid #d8b4fe;
+      border-radius: 999px;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 0.28rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .stock-adecuado { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .stock-bajo { background: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
+    .stock-critico { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+    .stock-sin-stock { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .btn-pg-primary {
+      background: linear-gradient(135deg, var(--brand-purple), #9333ea);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+    }
+
+    .btn-pg-primary:hover {
+      background: linear-gradient(135deg, var(--brand-purple-dark), var(--brand-purple));
+      color: #ffffff;
+    }
+
+    .btn-pg-outline {
+      background: #ffffff;
+      color: var(--brand-purple-dark);
+      border: 1px solid var(--border-purple);
+      font-weight: 600;
+    }
+
+    .btn-pg-outline:hover {
+      background: var(--bg-purple-tint);
+      color: var(--brand-purple-dark);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-pg py-2 mb-4 sticky-top">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0" style="color: var(--text-ink);" href="{% url 'catalogo' %}">
+        <span class="company-logo-box">
+          <img src="{% static 'img/logo.jpg' %}" alt="Logo Pixel-Gear" onerror="this.style.display='none';">
+        </span>
+        <div>
+          <span class="d-block lh-1">Pixel-Gear</span>
+          <small class="fw-normal" style="font-size: 0.72rem; color: var(--text-muted-pg);">Inventario & Catálogo</small>
+        </div>
+      </a>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="{% url 'exportar_pdf' %}" target="_blank" class="btn btn-sm btn-pg-outline rounded-pill px-3">
+          <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF
+        </a>
+
+        {% if es_operador %}
+          <a href="{% url 'crear_producto' %}" class="btn btn-sm btn-pg-primary rounded-pill px-3">
+            <i class="bi bi-plus-circle me-1"></i>Añadir producto
+          </a>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+              <i class="bi bi-box-arrow-right me-1"></i>Salir ({{ user.username }})
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-sm btn-pg-outline rounded-pill px-3">
+            <i class="bi bi-person-lock me-1"></i>Acceso Operador
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show rounded-4 border-0 shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="row g-2 g-md-3 mb-4">
+      <div class="col-6 col-md-3">
+        <a href="?estado_stock=adecuado" class="kpi-card">
+          <div class="small text-muted">Stock adecuado</div>
+          <div class="h4 fw-bold mb-0 text-success">{{ resumen_stock.adecuado }}</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a href="?estado_stock=bajo" class="kpi-card">
+          <div class="small text-muted">Stock bajo</div>
+          <div class="h4 fw-bold mb-0 text-warning">{{ resumen_stock.bajo }}</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a href="?estado_stock=critico" class="kpi-card">
+          <div class="small text-muted">Stock crítico</div>
+          <div class="h4 fw-bold mb-0" style="color: #ea580c;">{{ resumen_stock.critico }}</div>
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a href="?estado_stock=sin_stock" class="kpi-card">
+          <div class="small text-muted">Sin stock</div>
+          <div class="h4 fw-bold mb-0 text-danger">{{ resumen_stock.sin_stock }}</div>
+        </a>
+      </div>
+    </div>
+
+    <form method="get" class="filter-panel p-3 p-md-4 mb-4">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Buscar</label>
+          <input type="text" name="q" value="{{ busqueda }}" class="form-control" placeholder="Título, SKU, edición...">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold mb-1">Plataforma</label>
+          <select name="plataforma" class="form-select">
+            <option value="">Todas las plataformas</option>
+            {% for plat in plataformas %}
+              <option value="{{ plat.id }}" {% if plataforma_activa == plat.id %}selected{% endif %}>{{ plat.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold mb-1">Categoría</label>
+          <select name="categoria" class="form-select">
+            <option value="">Todas las categorías</option>
+            {% for val, label in categorias %}
+              <option value="{{ val }}" {% if categoria_activa == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-pg-primary w-100 rounded-pill">Filtrar</button>
+          {% if hay_filtros %}
+            <a href="{% url 'catalogo' %}" class="btn btn-pg-outline rounded-pill" title="Limpiar filtros">
+              <i class="bi bi-x-lg"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+
+    <div class="d-flex flex-column gap-3">
+      {% for item in productos_sp %}
+        <div class="product-row-card d-flex flex-column flex-sm-row align-items-start gap-3">
+          <div class="thumb-box">
+            {% if item.imagen_url %}
+              <img src="{{ item.imagen_url }}" alt="{{ item.titulo }}">
+            {% else %}
+              <div class="text-center text-muted small">
+                <i class="bi bi-image d-block fs-4"></i>Sin img
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="flex-grow-1">
+            <h2 class="h5 fw-bold mb-2">{{ item.titulo }}</h2>
+
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <span class="meta-pill"><i class="bi bi-tag"></i>{{ item.sku }}</span>
+              <span class="meta-pill"><i class="bi bi-controller"></i>{{ item.plataforma }}</span>
+              <span class="meta-pill"><i class="bi bi-collection"></i>{{ item.categoria }}</span>
+              {% if item.formato %}
+                <span class="meta-pill"><i class="bi bi-disc"></i>{{ item.formato }}</span>
+              {% endif %}
+              {% if item.condicion %}
+                <span class="meta-pill"><i class="bi bi-award"></i>{{ item.condicion }}</span>
+              {% endif %}
+              {% if item.edicion_especial %}
+                <span class="meta-pill"><i class="bi bi-stars"></i>{{ item.edicion_especial }}</span>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <span class="price-pill">
+                <i class="bi bi-cash-coin"></i>{{ item.precio_formato_clp }} CLP
+              </span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="stock-badge {{ item.stock_meta.badge_class }}">
+                <i class="bi {{ item.stock_meta.icon }}"></i>{{ item.stock_meta.label }} ({{ item.stock_actual }})
+              </span>
+
+              {% if es_operador %}
+                <a href="{% url 'editar_producto' item.id %}" class="btn btn-sm btn-pg-outline rounded-pill px-3">
+                  <i class="bi bi-pencil-square me-1"></i>Editar
+                </a>
+              {% endif %}
+
+              {% if es_admin %}
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalEliminar"
+                        data-url="{% url 'eliminar_producto' item.id %}"
+                        data-titulo="{{ item.titulo }}">
+                  <i class="bi bi-trash me-1"></i>Eliminar
+                </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="text-center py-5 filter-panel">
+          <i class="bi bi-inbox fs-1" style="color: var(--brand-purple);"></i>
+          <h3 class="h5 fw-bold mt-2">No hay productos para mostrar</h3>
+          <p class="text-muted small mb-3">Ajusta los filtros o añade un nuevo producto al inventario.</p>
+          {% if es_operador %}
+            <a href="{% url 'crear_producto' %}" class="btn btn-pg-primary rounded-pill px-4">
+              <i class="bi bi-plus-circle me-1"></i>Añadir primer producto
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </main>
+
+  <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold">Confirmar eliminación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          ¿Seguro que deseas eliminar <strong id="modalProductoTitulo"></strong> del inventario? Esta acción no se puede deshacer.
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-pg-outline rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <form method="post" id="formEliminarProducto" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger rounded-pill px-3">Sí, eliminar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const modalEliminar = document.getElementById("modalEliminar");
+    if (modalEliminar) {
+      modalEliminar.addEventListener("show.bs.modal", function (event) {
+        const button = event.relatedTarget;
+        document.getElementById("modalProductoTitulo").textContent = button.getAttribute("data-titulo");
+        document.getElementById("formEliminarProducto").action = button.getAttribute("data-url");
+      });
+    }
+  </script>
+</body>
+</html>

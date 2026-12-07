@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte de Inventario — Pixel-Gear</title>
+  <style>
+    body { font-family: system-ui, sans-serif; color: #1e1530; margin: 24px; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e7d4ff; padding-bottom: 12px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 46px; height: 46px; object-fit: contain; border: 1px solid #e7d4ff; border-radius: 8px; padding: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #e7d4ff; padding: 8px; text-align: left; }
+    th { background: #f4ebff; color: #581c87; }
+    .summary { margin-top: 16px; font-size: 13px; display: flex; gap: 24px; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      {% if logo_src %}<img src="{{ logo_src }}" alt="Logo Pixel-Gear">{% endif %}
+      <div>
+        <h1 style="margin:0;font-size:20px;">Pixel-Gear — Inventario</h1>
+        <small style="color:#63557d;">Generado el {{ fecha_generacion }}</small>
+      </div>
+    </div>
+    <button class="no-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>SKU</th>
+        <th>Producto</th>
+        <th>Categoría</th>
+        <th>Formato</th>
+        <th>Plataforma</th>
+        <th>Stock</th>
+        <th>Estado</th>
+        <th>Precio CLP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in filas %}
+        <tr>
+          <td>{{ f.sku }}</td>
+          <td>{{ f.titulo }}</td>
+          <td>{{ f.categoria }}</td>
+          <td>{{ f.formato }}</td>
+          <td>{{ f.plataforma }}</td>
+          <td>{{ f.stock }}</td>
+          <td>{{ f.estado }}</td>
+          <td>{{ f.precio_clp }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No hay productos registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="summary">
+    <div><strong>Ítems:</strong> {{ total_items }}</div>
+    <div><strong>Unidades totales:</strong> {{ total_unidades }}</div>
+    <div><strong>Valorización total:</strong> {{ valor_total_clp }} CLP</div>
+  </div>
+
+  {% if auto_print %}
+    <script>window.addEventListener("load", () => setTimeout(() => window.print(), 250));</script>
+  {% endif %}
+</body>
+</html>

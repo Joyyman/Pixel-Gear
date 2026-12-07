@@ -1,0 +1,492 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ accion }} Producto — Pixel-Gear</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #fcfaff;
+      --bg-surface: #ffffff;
+      --bg-purple-tint: #f4ebff;
+      --bg-pink-tint: #fff0f7;
+      --border-purple: #e7d4ff;
+      --border-pink: #f9cde4;
+      --text-ink: #1e1530;
+      --text-muted-pg: #63557d;
+      --brand-purple: #7e22ce;
+      --brand-purple-dark: #581c87;
+      --brand-pink: #db2777;
+      --brand-pink-dark: #9d174d;
+    }
+
+    body {
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg-base) 60%, #f9f0ff 100%);
+      color: var(--text-ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .navbar-pg {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border-purple);
+    }
+
+    .company-logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-purple);
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .company-logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .form-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-purple);
+      border-radius: 20px;
+      box-shadow: 0 10px 28px rgba(126, 34, 206, 0.06);
+    }
+
+    .badge-module {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-pink-tint);
+      color: var(--brand-pink-dark);
+      border: 1px solid var(--border-pink);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-ink);
+      margin-bottom: 0.35rem;
+    }
+
+    .req-mark {
+      color: var(--brand-pink);
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .form-control,
+    .form-select {
+      border-color: var(--border-purple);
+      border-radius: 11px;
+      color: var(--text-ink);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--brand-purple);
+      box-shadow: 0 0 0 0.2rem rgba(126, 34, 206, 0.14);
+    }
+
+    .dropzone-box {
+      border: 2px dashed #d8b4fe;
+      border-radius: 16px;
+      background-color: #faf6ff;
+      padding: 1.15rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .dropzone-box:hover,
+    .dropzone-box.is-dragover {
+      border-color: var(--brand-pink);
+      background-color: var(--bg-pink-tint);
+      transform: translateY(-1px);
+    }
+
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      margin: 0 auto 0.55rem;
+      background-color: #ffffff;
+      border: 1px solid var(--border-purple);
+      color: var(--brand-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .file-name-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-purple-tint);
+      color: var(--brand-purple-dark);
+      border: 1px solid var(--border-purple);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-panel {
+      background-color: var(--bg-purple-tint);
+      border: 1px solid var(--border-purple);
+      border-radius: 16px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 215px;
+    }
+
+    .preview-frame {
+      width: 154px;
+      height: 154px;
+      border-radius: 12px;
+      border: 1px solid var(--border-purple);
+      background-color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    .preview-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .preview-empty {
+      font-size: 0.76rem;
+      color: var(--text-muted-pg);
+      text-align: center;
+    }
+
+    .btn-pg-primary {
+      background: linear-gradient(135deg, var(--brand-purple), #9333ea);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+    }
+
+    .btn-pg-primary:hover {
+      background: linear-gradient(135deg, var(--brand-purple-dark), var(--brand-purple));
+      color: #ffffff;
+    }
+
+    .btn-pg-cancel {
+      background-color: #ffffff;
+      color: var(--text-muted-pg);
+      border: 1px solid var(--border-purple);
+      font-weight: 600;
+    }
+
+    .hidden-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-pg py-2 mb-4">
+    <div class="container d-flex justify-content-between align-items-center" style="max-width: 840px;">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold m-0" style="color: var(--text-ink);" href="{% url 'catalogo' %}">
+        <span class="company-logo-box">
+          <img src="{% static 'img/logo.jpg' %}" alt="Logo Pixel-Gear" onerror="this.style.display='none';">
+        </span>
+        <span>Pixel-Gear</span>
+      </a>
+
+      <a href="{% url 'catalogo' %}" class="btn btn-sm btn-pg-cancel rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i>Volver al catálogo
+      </a>
+    </div>
+  </nav>
+
+  <main class="container pb-5" style="max-width: 840px;">
+    <div class="form-card p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom" style="border-color: var(--border-purple) !important;">
+        <div>
+          <span class="badge-module mb-2">
+            <i class="bi bi-box-seam-fill"></i>Operación de Inventario
+          </span>
+          <h1 class="h4 fw-bold mb-0">{{ accion }} Producto</h1>
+        </div>
+        <span class="small" style="color: var(--text-muted-pg);">
+          <span class="req-mark">*</span> Campos obligatorios
+        </span>
+      </div>
+
+      {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} rounded-3 border-0 shadow-sm">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" id="form-producto">
+        {% csrf_token %}
+
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label for="{{ form.sku.id_for_label }}" class="form-label">Código SKU</label>
+            {{ form.sku }}
+            <div class="form-text">Déjalo vacío para generarlo automáticamente.</div>
+            {% for error in form.sku.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-7">
+            <label for="{{ form.titulo.id_for_label }}" class="form-label">Título del producto<span class="req-mark">*</span></label>
+            {{ form.titulo }}
+            {% for error in form.titulo.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label for="{{ form.categoria.id_for_label }}" class="form-label">Categoría<span class="req-mark">*</span></label>
+            {{ form.categoria }}
+            {% for error in form.categoria.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label for="{{ form.formato.id_for_label }}" class="form-label">Formato</label>
+            {{ form.formato }}
+            {% for error in form.formato.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label for="{{ form.plataforma.id_for_label }}" class="form-label">Plataforma<span class="req-mark">*</span></label>
+            {{ form.plataforma }}
+            {% for error in form.plataforma.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.nueva_plataforma.id_for_label }}" class="form-label">Nueva plataforma (opcional)</label>
+            {{ form.nueva_plataforma }}
+            {% for error in form.nueva_plataforma.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-6">
+            <label for="{{ form.edicion_especial.id_for_label }}" class="form-label">Edición especial</label>
+            {{ form.edicion_especial }}
+            {% for error in form.edicion_especial.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label for="{{ form.condicion.id_for_label }}" class="form-label">Condición</label>
+            {{ form.condicion }}
+            {% for error in form.condicion.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label for="{{ form.stock_actual.id_for_label }}" class="form-label">Stock actual<span class="req-mark">*</span></label>
+            {{ form.stock_actual }}
+            {% for error in form.stock_actual.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label for="{{ form.precio_clp.id_for_label }}" class="form-label">Precio (CLP)<span class="req-mark">*</span></label>
+            {{ form.precio_clp }}
+            {% for error in form.precio_clp.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-8">
+            <label for="{{ form.imagen.id_for_label }}" class="form-label">Imagen del producto<span class="req-mark">*</span></label>
+
+            <input type="file"
+                   name="{{ form.imagen.html_name }}"
+                   id="{{ form.imagen.id_for_label }}"
+                   accept="image/*"
+                   class="hidden-file-input">
+
+            <div id="dropzone-imagen"
+                 class="dropzone-box"
+                 role="button"
+                 tabindex="0"
+                 aria-label="Arrastra una imagen aquí o haz clic para seleccionarla">
+              <div class="dropzone-icon">
+                <i class="bi bi-cloud-arrow-up"></i>
+              </div>
+              <div class="fw-semibold small" style="color: var(--text-ink);">
+                Arrastra y suelta tu imagen aquí, o <span style="color: var(--brand-purple); text-decoration: underline;">explora en tu equipo</span>
+              </div>
+              <div class="small mt-1" style="color: var(--text-muted-pg);">
+                Obligatoria · PNG, JPG o WEBP · Sin recorte (<code>object-fit: contain</code>)
+              </div>
+
+              <div class="mt-2">
+                <span id="archivo-seleccionado-badge"
+                      class="file-name-chip"
+                      {% if not producto or not producto.imagen %}hidden{% endif %}>
+                  <i class="bi bi-file-earmark-image"></i>
+                  <span id="archivo-seleccionado-nombre">
+                    {% if producto and producto.imagen %}{{ producto.imagen.name }}{% endif %}
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <div id="error-imagen-js" class="text-danger small mt-1" style="display: none;"></div>
+            {% for error in form.imagen.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <div class="preview-panel">
+              <span class="small fw-semibold mb-2" style="color: var(--brand-purple-dark);">Vista previa</span>
+              <div class="preview-frame">
+                {% if producto and producto.imagen_url %}
+                  <img id="img-preview" src="{{ producto.imagen_url }}" alt="Vista previa">
+                  <span id="preview-placeholder" class="preview-empty" style="display: none;">Sin imagen</span>
+                {% else %}
+                  <img id="img-preview" src="" alt="Vista previa" style="display: none;">
+                  <span id="preview-placeholder" class="preview-empty">Sin imagen</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" style="border-color: var(--border-purple) !important;">
+          <a href="{% url 'catalogo' %}" class="btn btn-pg-cancel rounded-pill px-4">Cancelar</a>
+          <button type="submit" class="btn btn-pg-primary rounded-pill px-4">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const formEl = document.getElementById("form-producto");
+      const inputFile = document.getElementById("{{ form.imagen.id_for_label }}");
+      const dropzone = document.getElementById("dropzone-imagen");
+      const imgPreview = document.getElementById("img-preview");
+      const placeholder = document.getElementById("preview-placeholder");
+      const badgeArchivo = document.getElementById("archivo-seleccionado-badge");
+      const nombreArchivo = document.getElementById("archivo-seleccionado-nombre");
+      const errorImagenJs = document.getElementById("error-imagen-js");
+
+      function mostrarErrorImagen(msg) {
+        if (!errorImagenJs) return;
+        errorImagenJs.textContent = msg;
+        errorImagenJs.style.display = msg ? "block" : "none";
+      }
+
+      function mostrarArchivo(file) {
+        if (!file) return;
+        if (!file.type || !file.type.startsWith("image/")) {
+          mostrarErrorImagen("Selecciona un archivo de imagen válido (PNG, JPG o WEBP).");
+          return;
+        }
+        mostrarErrorImagen("");
+
+        if (badgeArchivo && nombreArchivo) {
+          nombreArchivo.textContent = file.name;
+          badgeArchivo.removeAttribute("hidden");
+          badgeArchivo.style.display = "inline-flex";
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          imgPreview.src = e.target.result;
+          imgPreview.style.display = "block";
+          if (placeholder) placeholder.style.display = "none";
+        };
+        reader.readAsDataURL(file);
+      }
+
+      dropzone.addEventListener("click", () => inputFile.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          inputFile.click();
+        }
+      });
+
+      inputFile.addEventListener("change", function () {
+        if (this.files && this.files[0]) mostrarArchivo(this.files[0]);
+      });
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+
+      ["dragleave", "dragend"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!dropzone.contains(e.relatedTarget)) dropzone.classList.remove("is-dragover");
+        });
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("is-dragover");
+
+        const dt = e.dataTransfer;
+        if (!dt || !dt.files || !dt.files.length) return;
+
+        const droppedFile = dt.files[0];
+        if (!droppedFile.type || !droppedFile.type.startsWith("image/")) {
+          mostrarErrorImagen("Selecciona un archivo de imagen válido (PNG, JPG o WEBP).");
+          return;
+        }
+
+        try {
+          const transfer = new DataTransfer();
+          transfer.items.add(droppedFile);
+          inputFile.files = transfer.files;
+          inputFile.dispatchEvent(new Event("change", { bubbles: true }));
+        } catch (err) {
+          mostrarArchivo(droppedFile);
+        }
+      });
+
+      formEl.addEventListener("submit", (e) => {
+        const tienePreviaVisible = imgPreview.style.display !== "none" && Boolean(imgPreview.getAttribute("src"));
+        const tieneArchivoInput = Boolean(inputFile.files && inputFile.files.length);
+
+        if (!tieneArchivoInput && !tienePreviaVisible) {
+          e.preventDefault();
+          dropzone.classList.add("is-dragover");
+          mostrarErrorImagen("Debes seleccionar o arrastrar una imagen para el producto.");
+          dropzone.focus();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
