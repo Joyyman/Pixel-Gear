@@ -7,17 +7,8 @@ from django.views.static import serve
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("inventario.urls")),
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
 ]
 
-if not settings.CLOUDINARY_URL:
-    if settings.DEBUG:
-        urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    else:
-        media_prefix = settings.MEDIA_URL.lstrip("/")
-        urlpatterns += [
-            re_path(
-                rf"^{media_prefix}(?P<path>.*)$",
-                serve,
-                {"document_root": settings.MEDIA_ROOT},
-            ),
-        ]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
