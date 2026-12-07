@@ -4,5 +4,3 @@ dj-database-url==2.3.0
 whitenoise==6.8.2
 gunicorn==23.0.0
 Pillow==11.0.0
-cloudinary==1.41.0
-django-cloudinary-storage==0.3.0
