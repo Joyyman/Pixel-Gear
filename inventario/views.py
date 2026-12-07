@@ -107,6 +107,26 @@ def _obtener_logo_base64():
     return ""
 
 
+def _obtener_url_imagen_producto(producto):
+    if not producto or not getattr(producto, "imagen", None):
+        return ""
+    try:
+        url = producto.imagen.url or ""
+        return url.strip()
+    except Exception:
+        nombre_archivo = str(getattr(producto.imagen, "name", "") or "").strip()
+        if not nombre_archivo:
+            return ""
+        if nombre_archivo.startswith(("http://", "https://")):
+            return nombre_archivo
+        media_url = getattr(settings, "MEDIA_URL", "/media/") or "/media/"
+        if not media_url.startswith("/"):
+            media_url = f"/{media_url}"
+        if not media_url.endswith("/"):
+            media_url = f"{media_url}/"
+        return f"{media_url}{nombre_archivo.lstrip('/')}"
+
+
 def _generar_sku_unico(titulo):
     base = re.sub(r"[^A-Za-z0-9]", "", _normalizar_texto(titulo)).upper()
     prefijo = (base[:4] if base else "ITEM").ljust(4, "X")
@@ -195,7 +215,7 @@ def catalogo(request):
                     "stock_actual": stock_val,
                     "stock_meta": meta,
                     "precio_formato_clp": _formatear_clp(prod.precio_clp),
-                    "imagen_url": prod.imagen_url,
+                    "imagen_url": _obtener_url_imagen_producto(prod),
                 }
             )
 
@@ -299,11 +319,21 @@ def _guardar_producto(request, producto=None):
         return redirect("catalogo")
 
     accion = "Editar" if producto else "Añadir"
+    imagen_anterior = producto.imagen if (producto and producto.imagen) else None
+    imagen_url_actual = _obtener_url_imagen_producto(producto) if producto else ""
 
     if request.method == "POST":
         form = ProductoForm(request.POST, request.FILES, instance=producto)
         if form.is_valid():
             instancia = form.save(commit=False)
+
+            archivo_nuevo = request.FILES.get("imagen") or form.cleaned_data.get(
+                "imagen"
+            )
+            if archivo_nuevo:
+                instancia.imagen = archivo_nuevo
+            elif imagen_anterior:
+                instancia.imagen = imagen_anterior
 
             nueva_plat = (form.cleaned_data.get("nueva_plataforma") or "").strip()
             if nueva_plat:
@@ -362,6 +392,11 @@ def _guardar_producto(request, producto=None):
                         request,
                         "No se pudo guardar: el código SKU ya está en uso.",
                     )
+                except Exception as exc:
+                    messages.error(
+                        request,
+                        f"No se pudo guardar el producto o su imagen: {exc}",
+                    )
         else:
             messages.error(
                 request,
@@ -376,6 +411,7 @@ def _guardar_producto(request, producto=None):
         {
             "form": form,
             "producto": producto,
+            "imagen_url_actual": imagen_url_actual,
             "accion": accion,
             "es_admin": roles["es_admin"],
             "es_operador": roles["es_operador"],
